@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #04070b; }
+  [id] { scroll-margin-top: 108px; }
+  input::placeholder { color: #6f8184; }
+  [data-burger] { display: none; }
+  [data-drawer] { display: none; }
+  @media (max-width: 900px) {
+    [data-nav-desktop] { display: none !important; }
+    [data-burger] { display: flex !important; }
+    [data-drawer="open"] { display: flex !important; }
+    [data-header] { padding: 10px 20px !important; gap: 16px !important; }
+    [data-logo] { font-size: 26px !important; }
+    [data-page] { padding: 82px 20px 0 !important; }
+    [data-card] { padding: 26px 20px !important; }
+
+    [data-grid4] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 26px 14px !important; }
+  }
+  @media (max-width: 560px) {
+    [data-flavor-name] { font-size: 16px !important; }
+    [data-flavor-desc] { font-size: 11px !important; letter-spacing: .8px !important; }
+    [data-flavor-row] { gap: 12px !important; }
+    [data-buybar] { flex-direction: column !important; align-items: stretch !important; padding: 22px 20px !important; }
+    [data-buybar-cta] { justify-content: space-between !important; }
+    [data-buybar-divider] { display: none !important; }
+  }
+  @media (max-width: 420px) {
+    [data-flavor-name] { font-size: 13px !important; letter-spacing: 0 !important; }
+    [data-flavor-desc] { font-size: 10px !important; letter-spacing: .5px !important; }
+    [data-flavor-row] { gap: 8px !important; }
+    [data-shop-btn] { font-size: 9.5px !important; letter-spacing: .4px !important; padding-left: 4px !important; padding-right: 4px !important; }
+    [data-flavor-pick] { font-size: 9.5px !important; letter-spacing: .3px !important; }
+  }
+  a { color: #cdff45; text-decoration: none; }
+  a:hover { color: #e4ff8c; }
+  @keyframes bfPulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+  @keyframes bfBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(5px) } }
+</style>
+</helmet>
+
+<div style="background:#04070b;color:#e8f2f0;font-family:Barlow,sans-serif;min-height:100vh;padding:0 0 40px;overflow-x:hidden">
+
+  <div style="position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(4,7,11,.42);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border-bottom:1px solid rgba(45,226,199,.13)">
+    <header data-header="1" style="max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:14px 36px">
+      <div style="display:flex;align-items:flex-start;gap:6px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div data-logo="1" style="font-family:Anton,sans-serif;font-size:34px;letter-spacing:-0.5px;line-height:1;color:#ffffff">BubbleFun</div>
+          <div style="font-size:11px;letter-spacing:2.6px;color:#7d8f92">FUTURE OF CHEWING</div>
+        </div>
+        <div style="color:#cdff45;font-size:20px;line-height:1;margin-top:-4px">✦</div>
+      </div>
+      <nav data-nav-desktop="1" style="display:flex;gap:44px;font-size:13px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3">
+        <a href="#benefits" style="color:#c6d5d3" style-hover="color:#cdff45">BENEFITS</a>
+        <a href="#pop" style="color:#c6d5d3" style-hover="color:#cdff45">POP TO DISCOUNT</a>
+        <a href="club.html" style="color:#c6d5d3" style-hover="color:#cdff45">CLUB</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:22px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c6d5d3" stroke-width="1.6"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
+        <a href="cart.html" aria-label="Cart" style="position:relative;display:flex">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c6d5d3" stroke-width="1.6"><path d="M5 8h14l-1.2 12H6.2L5 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+          <div style="position:absolute;right:-8px;bottom:-6px;min-width:18px;height:18px;border-radius:9px;background:#cdff45;color:#04070b;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px">{{ cart }}</div>
+        </a>
+        <button data-burger="1" onClick="{{ toggleDrawer }}" aria-label="Menu" style="width:44px;height:44px;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent;border:none;cursor:pointer;padding:0;margin-right:-10px">
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:transform .22s ease;transform: {{ barTop }}"></span>
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:opacity .18s ease;opacity: {{ barMidOpacity }}"></span>
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:transform .22s ease;transform: {{ barBottom }}"></span>
+        </button>
+      </div>
+    </header>
+    <nav data-drawer="{{ drawerState }}" style="flex-direction:column;gap:0;padding:6px 20px 20px;background:rgba(4,7,11,.9);border-top:1px solid rgba(45,226,199,.13)">
+      <a onClick="{{ closeDrawer }}" href="#benefits" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">BENEFITS</a>
+      <a onClick="{{ closeDrawer }}" href="#pop" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">POP TO DISCOUNT</a>
+      <a href="club.html" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">CLUB</a>
+      <a href="cart.html" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3">CART</a>
+    </nav>
+  </div>
+
+  <div data-page="1" style="max-width:1360px;margin:0 auto;padding:98px 32px 0;display:flex;flex-direction:column;gap:22px">
+
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px;align-items:start;padding-top:14px">
+      <div style="display:flex;flex-direction:column;gap:26px;padding-top:18px">
+        <div style="align-self:flex-start;border:1px solid rgba(45,226,199,.35);border-radius:999px;padding:11px 22px;font-size:12.5px;letter-spacing:2.4px;font-weight:600;color:#dff5f1">SUGAR-FREE. FUTURE-READY.</div>
+        <div style="display:flex;flex-direction:column;gap:0">
+          <div style="font-family:Anton,sans-serif;font-size:clamp(76px,9.7vw,132px);line-height:.86;letter-spacing:-1px;color:#ffffff;transform:scaleX(.94);transform-origin:left">CHEW</div>
+          <div style="font-family:Anton,sans-serif;font-size:clamp(42px,5.3vw,72px);line-height:1.05;letter-spacing:-.5px;color:#cdff45;transform:scaleX(.94);transform-origin:left;text-shadow:0 0 34px rgba(205,255,69,.35)">THE FUTURE</div>
+        </div>
+        <p style="margin:0;max-width:320px;font-size:17px;line-height:1.6;color:#a9bcbd;text-wrap:pretty">BubbleFun is more than gum. It's a smarter, cleaner, bolder way to chew.</p>
+        <a href="#shop" style="align-self:flex-start;display:flex;align-items:center;gap:52px;background:#cdff45;color:#04070b;border:none;border-radius:999px;padding:19px 26px 19px 32px;font-family:Barlow,sans-serif;font-size:15px;font-weight:700;letter-spacing:2.2px;cursor:pointer;box-shadow:0 0 44px rgba(205,255,69,.28);transition:transform .18s ease, box-shadow .18s ease" style-hover="transform:translateY(-2px);box-shadow:0 0 60px rgba(205,255,69,.5);color:#04070b">
+          SHOP ALL FLAVORS
+          <span style="font-size:19px;line-height:1">→</span>
+        </a>
+        <sc-if value="{{ showChips }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:360px;padding-top:6px">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+              <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(45,226,199,.45);display:flex;align-items:center;justify-content:center">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.4" stroke-linejoin="round">
+                  <path d="M4.6 9.4 9.4 4.6h5.2l4.8 4.8v5.2l-4.8 4.8H9.4l-4.8-4.8z"></path>
+                  <path d="M9.4 9.4h5.2v5.2H9.4z" stroke-width="1.1" opacity=".55"></path>
+                  <path d="M3.6 20.4 20.4 3.6" stroke-width="1.6" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <div style="font-size:10.5px;letter-spacing:1.4px;line-height:1.5;color:#93a5a6">SUGAR<br>FREE</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+              <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(45,226,199,.45);display:flex;align-items:center;justify-content:center">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.4" stroke-linejoin="round">
+                  <path d="M10 3h4"></path>
+                  <path d="M10.6 3.4v6L5.4 18.2A2 2 0 0 0 7.1 21.2h9.8a2 2 0 0 0 1.7-3l-5.2-8.8v-6"></path>
+                  <path d="M8.2 14.6h7.6" stroke-width="1.1" opacity=".55"></path>
+                  <path d="M3.6 20.4 20.4 3.6" stroke-width="1.6" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <div style="font-size:10.5px;letter-spacing:1.4px;line-height:1.5;color:#93a5a6">ASPARTAME<br>FREE</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+              <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(45,226,199,.45);display:flex;align-items:center;justify-content:center">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.4" stroke-linejoin="round">
+                  <path d="M12.4 6.6c2.8-2.8 6-3.4 8.2-3.2.2 2.2-.4 5.4-3.2 8.2-2.6 2.6-5.6 3.2-7.8 3.2-.2-2.2.4-5.2 2.8-8.2z"></path>
+                  <path d="M4 20.4c1.2-3.4 3.4-6.2 6.4-8.4" stroke-linecap="round"></path>
+                  <path d="M3.6 20.4 20.4 3.6" stroke-width="1.6" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <div style="font-size:10.5px;letter-spacing:1.4px;line-height:1.5;color:#93a5a6">VEGAN<br>FRIENDLY</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+              <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(45,226,199,.45);display:flex;align-items:center;justify-content:center">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21V8.6"></path>
+                  <path d="M12 9.6c0-2.2-1.4-3.8-3.4-4.4-.4 2.2.6 4 3.4 4.4z"></path>
+                  <path d="M12 9.6c0-2.2 1.4-3.8 3.4-4.4.4 2.2-.6 4-3.4 4.4z"></path>
+                  <path d="M12 14.4c0-2.2-1.4-3.8-3.4-4.4-.4 2.2.6 4 3.4 4.4z"></path>
+                  <path d="M12 14.4c0-2.2 1.4-3.8 3.4-4.4.4 2.2-.6 4-3.4 4.4z"></path>
+                  <path d="M3.6 20.4 20.4 3.6" stroke-width="1.6"></path>
+                </svg>
+              </div>
+              <div style="font-size:10.5px;letter-spacing:1.4px;line-height:1.5;color:#93a5a6">GLUTEN<br>FREE</div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+
+      <div id="flavors" style="display:flex;flex-direction:column;gap:26px">
+        
+        <img data-hero-img="1" src="assets/hero-soft.png" alt="Mint, strawberry and citrus BubbleFun gum pieces in a splash of flavour" style="width:100%;display:block"><div data-flavor-row="1" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;text-align:center;margin-top:-14px">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div data-flavor-name="1" style="font-family:Anton,sans-serif;font-size:23px;letter-spacing:.5px;color:#2de2c7;text-shadow:0 0 26px rgba(45,226,199,.5)">MINT</div>
+            <div data-flavor-desc="1" style="font-size:13px;letter-spacing:1.3px;line-height:1.6;color:#a9bcbd">FRESH, COOL,<br>AND FOCUSED</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div data-flavor-name="1" style="font-family:Anton,sans-serif;font-size:23px;letter-spacing:.5px;color:#ff3d7f;text-shadow:0 0 26px rgba(255,61,127,.5)">STRAWBERRY</div>
+            <div data-flavor-desc="1" style="font-size:13px;letter-spacing:1.3px;line-height:1.6;color:#a9bcbd">SWEET, JUICY,<br>AND PLAYFUL</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div data-flavor-name="1" style="font-family:Anton,sans-serif;font-size:23px;letter-spacing:.5px;color:#ff9124;text-shadow:0 0 26px rgba(255,145,36,.5)">CITRUS</div>
+            <div data-flavor-desc="1" style="font-size:13px;letter-spacing:1.3px;line-height:1.6;color:#a9bcbd">ZESTY, BRIGHT,<br>AND ENERGIZING</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px;margin-top:26px">
+      <div data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:44px 44px 34px;display:flex;flex-direction:column;gap:28px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#ffffff">DENTIST APPROVED.</div>
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#cdff45">FUTURE PROOF.</div>
+        </div>
+        <p style="margin:0;max-width:400px;font-size:16px;line-height:1.65;color:#a9bcbd;text-wrap:pretty">Our formula is clinically designed to protect, strengthen, and keep your smile future-ready.</p>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-top:4px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding:22px 10px 26px;border:1px solid rgba(45,226,199,.3);border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,rgba(45,226,199,.16),rgba(45,226,199,.02));box-shadow:inset 0 0 40px rgba(45,226,199,.08)">
+            <svg width="40" height="46" viewBox="0 0 40 46" fill="none" stroke="#8ff5e4" stroke-width="1.6" stroke-linejoin="round"><path d="M20 3 L36 9 v14c0 10-7 16-16 20C11 39 4 33 4 23V9L20 3z"></path><path d="M14 20c0-3 2.6-5 6-5s6 2 6 5c0 4-1.6 5-2.4 9-.4 2-1.2 3-1.8 3s-1-1-1.2-3c-.2-1.6-1.2-1.6-1.4 0-.2 2-.6 3-1.2 3s-1.4-1-1.8-3c-.8-4-2.2-5-2.2-9z" fill="#8ff5e4" fill-opacity=".18"></path></svg>
+            <div style="font-size:10.5px;letter-spacing:1.5px;line-height:1.6;color:#dff5f1;text-align:center;margin-top:12px">DENTIST<br>APPROVED</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding:22px 10px 26px;border:1px solid rgba(45,226,199,.3);border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,rgba(45,226,199,.16),rgba(45,226,199,.02));box-shadow:inset 0 0 40px rgba(45,226,199,.08)">
+            <svg width="40" height="46" viewBox="0 0 40 46" fill="none" stroke="#8ff5e4" stroke-width="1.6" stroke-linejoin="round"><path d="M20 3 L36 9 v14c0 10-7 16-16 20C11 39 4 33 4 23V9L20 3z"></path><circle cx="20" cy="22" r="8"></circle><path d="M16.5 22l2.6 2.8 4.6-5" stroke-linecap="round"></path></svg>
+            <div style="font-size:10.5px;letter-spacing:1.5px;line-height:1.6;color:#dff5f1;text-align:center;margin-top:12px">CLINICALLY<br>PROVEN</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding:22px 10px 26px;border:1px solid rgba(45,226,199,.3);border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,rgba(45,226,199,.16),rgba(45,226,199,.02));box-shadow:inset 0 0 40px rgba(45,226,199,.08)">
+            <svg width="40" height="46" viewBox="0 0 40 46" fill="none" stroke="#8ff5e4" stroke-width="1.6" stroke-linejoin="round"><path d="M20 3 L36 9 v14c0 10-7 16-16 20C11 39 4 33 4 23V9L20 3z"></path><path d="M20 14l2.2 5.8L28 22l-5.8 2.2L20 30l-2.2-5.8L12 22l5.8-2.2L20 14z" fill="#8ff5e4" fill-opacity=".25"></path></svg>
+            <div style="font-size:10.5px;letter-spacing:1.5px;line-height:1.6;color:#dff5f1;text-align:center;margin-top:12px">ENAMEL<br>SAFE</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:11px;letter-spacing:2.4px;color:#6f8184">RECOMMENDED BY DENTAL PROFESSIONALS</div>
+      </div>
+
+      <div data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:44px 44px 40px;display:flex;flex-direction:column;gap:28px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#ffffff">POWERED BY NATURE.</div>
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#cdff45">PERFECTED BY SCIENCE.</div>
+        </div>
+        <p style="margin:0;max-width:460px;font-size:16px;line-height:1.65;color:#a9bcbd;text-wrap:pretty">We combine the best of nature and science to give you a cleaner, smarter chew.</p>
+        <div data-grid4="1" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-top:6px">
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+            <div style="width:92px;height:92px;flex:none;border-radius:50%;border:1px solid rgba(45,226,199,.4);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(45,226,199,.12)">
+              <img src="assets/ing-mint.png" alt="Natural mint oil" style="width:56px;height:56px;object-fit:contain;display:block">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:12.5px;font-weight:700;letter-spacing:1.5px;line-height:1.5;color:#ffffff">NATURAL<br>MINT OIL</div>
+              <div style="font-size:13px;line-height:1.55;color:#93a5a6">Freshens breath naturally</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+            <div style="width:92px;height:92px;flex:none;border-radius:50%;border:1px solid rgba(45,226,199,.4);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(45,226,199,.12)">
+              <img src="assets/ing-xylitol.png" alt="Xylitol" style="width:56px;height:56px;object-fit:contain;display:block">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:12.5px;font-weight:700;letter-spacing:1.5px;line-height:1.5;color:#ffffff">XYLITOL</div>
+              <div style="font-size:13px;line-height:1.55;color:#93a5a6">Helps reduce plaque</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+            <div style="width:92px;height:92px;flex:none;border-radius:50%;border:1px solid rgba(45,226,199,.4);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(45,226,199,.12)">
+              <img src="assets/ing-acacia.png" alt="Acacia gum" style="width:56px;height:56px;object-fit:contain;display:block">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:12.5px;font-weight:700;letter-spacing:1.5px;line-height:1.5;color:#ffffff">ACACIA<br>GUM</div>
+              <div style="font-size:13px;line-height:1.55;color:#93a5a6">100% plant based</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+            <div style="width:92px;height:92px;flex:none;border-radius:50%;border:1px solid rgba(45,226,199,.4);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(45,226,199,.12)">
+              <img src="assets/ing-vite.png" alt="Vitamin E" style="width:56px;height:56px;object-fit:contain;display:block">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:12.5px;font-weight:700;letter-spacing:1.5px;line-height:1.5;color:#ffffff">VITAMIN E<br>ENRICHED</div>
+              <div style="font-size:13px;line-height:1.55;color:#93a5a6">Supports gum health</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px">
+      <div id="club" data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:22px">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="font-family:Anton,sans-serif;font-size:27px;letter-spacing:.4px;color:#ffffff">JOIN THE</div>
+            <div style="font-family:Anton,sans-serif;font-size:27px;letter-spacing:.4px;color:#cdff45">BUBBLEFUN CLUB</div>
+          </div>
+          <p style="margin:0;font-size:15px;color:#a9bcbd">Chew more. Earn more. Smile more.</p>
+          <div style="display:flex;flex-direction:column;gap:20px;padding-top:4px">
+            <div style="display:flex;gap:14px;align-items:flex-start">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linecap="round" style="flex:none;margin-top:2px"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3z"></path></svg>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <div style="font-size:14px;font-weight:700;letter-spacing:1.2px;color:#ffffff">EARN POINTS</div>
+                <div style="font-size:13.5px;color:#93a5a6">For every purchase</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linecap="round" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.5l1.4 3 3.3.4-2.4 2.3.6 3.3-2.9-1.6-2.9 1.6.6-3.3-2.4-2.3 3.3-.4L12 7.5z"></path></svg>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <div style="font-size:14px;font-weight:700;letter-spacing:1.2px;color:#ffffff">EXCLUSIVE REWARDS</div>
+                <div style="font-size:13.5px;color:#93a5a6">Members only drops</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linejoin="round" style="flex:none;margin-top:2px"><rect x="3.5" y="9" width="17" height="11" rx="1.5"></rect><path d="M2.5 6h19v3h-19z"></path><path d="M12 6v14"></path></svg>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <div style="font-size:14px;font-weight:700;letter-spacing:1.2px;color:#ffffff">BIRTHDAY SURPRISES</div>
+                <div style="font-size:13.5px;color:#93a5a6">Because you're special</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linecap="round" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5.2l3.4 2"></path></svg>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <div style="font-size:14px;font-weight:700;letter-spacing:1.2px;color:#ffffff">EARLY ACCESS</div>
+                <div style="font-size:13.5px;color:#93a5a6">To new flavors &amp; offers</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid rgba(205,255,69,.3);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#0b1219,#070d12);display:flex;flex-direction:column">
+          <div style="padding:24px 24px 22px;display:flex;flex-direction:column;gap:22px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+              <div style="display:flex;flex-direction:column;gap:1px">
+                <div style="font-family:Anton,sans-serif;font-size:18px;color:#ffffff">BUBBLEFUN</div>
+                <div style="font-family:Anton,sans-serif;font-size:18px;color:#cdff45">CLUB</div>
+              </div>
+              <div style="color:#cdff45;font-size:17px;line-height:1">✦</div>
+            </div>
+            <div style="height:1px;background:rgba(255,255,255,.12)"></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:10.5px;letter-spacing:2.2px;color:#7d8f92">FUTURE MEMBER</div>
+              <div style="display:flex;align-items:baseline;gap:7px">
+                <div style="font-family:Anton,sans-serif;font-size:27px;color:#cdff45">2,500</div>
+                <div style="font-size:12px;letter-spacing:1.6px;color:#c6d5d3">PTS</div>
+              </div>
+            </div>
+            <div style="height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden">
+              <div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#2de2c7,#cdff45);box-shadow:0 0 16px rgba(205,255,69,.5);width: {{ progressWidth }}"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:1.6px;color:#7d8f92">
+              <span>NEXT REWARD</span>
+              <span>5,000 PTS</span>
+            </div>
+          </div>
+          <a href="club.html" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:#cdff45;color:#04070b;border:none;padding:19px 24px;font-family:Barlow,sans-serif;font-size:13.5px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:filter .18s ease" style-hover="filter:brightness(1.1);color:#04070b">
+            JOIN THE CLUB
+            <span style="font-size:17px;line-height:1">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="shop" data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:40px;display:flex;flex-direction:column;gap:26px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:27px;letter-spacing:.4px;color:#ffffff">CHOOSE YOUR</div>
+          <div style="font-family:Anton,sans-serif;font-size:27px;letter-spacing:.4px;color:#cdff45">FUTURE FLAVOR</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:end;flex:1">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <img src="assets/pack-mint.png" alt="BubbleFun mint pack" style="width:100%;display:block;border-radius:8px">
+            <button onClick="{{ addToCart }}" style="background:transparent;border:1px solid rgba(45,226,199,.5);border-radius:6px;color:#dff5f1;padding:14px 8px;font-family:Barlow,sans-serif;font-size:12px;font-weight:600;letter-spacing:1.8px;cursor:pointer;transition:background .18s ease,border-color .18s ease" data-shop-btn="1" style-hover="background:rgba(45,226,199,.14);border-color:#2de2c7">SHOP MINT</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <img src="assets/pack-straw.png" alt="BubbleFun strawberry pack" style="width:100%;display:block;border-radius:8px">
+            <button onClick="{{ addToCart }}" style="background:transparent;border:1px solid rgba(255,61,127,.5);border-radius:6px;color:#dff5f1;padding:14px 8px;font-family:Barlow,sans-serif;font-size:12px;font-weight:600;letter-spacing:1.8px;cursor:pointer;transition:background .18s ease,border-color .18s ease" data-shop-btn="1" style-hover="background:rgba(255,61,127,.14);border-color:#ff3d7f">SHOP STRAWBERRY</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <img src="assets/pack-citrus.png" alt="BubbleFun citrus pack" style="width:100%;display:block;border-radius:8px">
+            <button onClick="{{ addToCart }}" style="background:transparent;border:1px solid rgba(255,145,36,.5);border-radius:6px;color:#dff5f1;padding:14px 8px;font-family:Barlow,sans-serif;font-size:12px;font-weight:600;letter-spacing:1.8px;cursor:pointer;transition:background .18s ease,border-color .18s ease" data-shop-btn="1" style-hover="background:rgba(255,145,36,.14);border-color:#ff9124">SHOP CITRUS</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pop" data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:26px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#ffffff">POP FOR</div>
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#cdff45">YOUR PRICE.</div>
+        </div>
+        <p style="margin:0;max-width:400px;font-size:16px;line-height:1.65;color:#a9bcbd;text-wrap:pretty">Three taps, three hidden discounts. The best one sticks to your order.</p>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:420px">
+          <sc-for list="{{ tiles }}" as="tile" hint-placeholder-count="6">
+            <button onClick="{{ tile.onPop }}" style="aspect-ratio:1;border-radius:50%;border:1px solid;font-family:Anton,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .15s ease;background: {{ tile.bg }};border-color: {{ tile.border }};color: {{ tile.color }};cursor: {{ tile.cursor }};box-shadow: {{ tile.glow }};opacity: {{ tile.opacity }}" style-hover="transform:translateY(-3px)">
+              <span style="font-size: {{ tile.size }};line-height:1">{{ tile.label }}</span>
+              <span style="font-family:Barlow,sans-serif;font-size:9.5px;font-weight:600;letter-spacing:1.6px">{{ tile.sub }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;gap:20px">
+          <div style="font-size:12px;letter-spacing:2.2px;font-weight:600;color:#7d8f92">{{ popsLeftLabel }}</div>
+          <button onClick="{{ resetPops }}" style="background:transparent;border:none;padding:0;font-family:Barlow,sans-serif;font-size:12px;letter-spacing:2.2px;font-weight:600;color:#2de2c7;cursor:pointer;text-decoration:underline;text-underline-offset:4px" style-hover="color:#cdff45">RESHUFFLE</button>
+        </div>
+      </div>
+
+      <div style="border:1px solid rgba(205,255,69,.28);border-radius:14px;background:linear-gradient(180deg,#0b1219,#070d12);padding:30px;display:flex;flex-direction:column;gap:26px">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="font-size:11px;letter-spacing:2.4px;color:#7d8f92">1 · PICK A FLAVOR</div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+            <sc-for list="{{ flavorBtns }}" as="fb" hint-placeholder-count="3">
+              <button onClick="{{ fb.onPick }}" style="border:1px solid;border-radius:10px;padding:18px 8px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;font-family:Barlow,sans-serif;transition:border-color .2s ease,background .2s ease;background: {{ fb.bg }};border-color: {{ fb.border }};color: {{ fb.color }}">
+                <span style="width:26px;height:26px;border-radius:50%;background: {{ fb.dot }}"></span>
+                <span data-flavor-pick="1" style="font-size:11px;font-weight:700;letter-spacing:1.3px;text-align:center">{{ fb.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="font-size:11px;letter-spacing:2.4px;color:#7d8f92">2 · HOW MANY 3-PACKS</div>
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+            <button onClick="{{ dec }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(45,226,199,.45);background:transparent;color:#dff5f1;font-size:20px;line-height:1;cursor:pointer;transition:background .18s ease" style-hover="background:rgba(45,226,199,.16)">−</button>
+            <div style="font-family:Anton,sans-serif;font-size:26px;color:#ffffff;min-width:28px;text-align:center">{{ qty }}</div>
+            <button onClick="{{ inc }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(45,226,199,.45);background:transparent;color:#dff5f1;font-size:20px;line-height:1;cursor:pointer;transition:background .18s ease" style-hover="background:rgba(45,226,199,.16)">+</button>
+            <div style="font-size:12px;letter-spacing:1.6px;color:#8fa3a4">{{ shipNote }}</div>
+          </div>
+        </div>
+
+        <div style="height:1px;background:rgba(255,255,255,.1)"></div>
+
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;letter-spacing:2.4px;color:#7d8f92">YOUR PRICE · {{ flavorName }}</div>
+            <div style="display:flex;align-items:baseline;gap:12px">
+              <div style="font-family:Anton,sans-serif;font-size:38px;line-height:1;color:#cdff45">{{ finalPrice }}</div>
+              <sc-if value="{{ hasDiscount }}" hint-placeholder-val="{{ true }}">
+                <div style="font-size:16px;color:#6f8184;text-decoration:line-through">{{ listPrice }}</div>
+              </sc-if>
+            </div>
+          </div>
+          <sc-if value="{{ hasDiscount }}" hint-placeholder-val="{{ true }}">
+            <div style="border-radius:999px;background:#cdff45;color:#04070b;padding:10px 20px;font-size:13px;font-weight:700;letter-spacing:1.8px">{{ bestLabel }} APPLIED</div>
+          </sc-if>
+        </div>
+
+        <button onClick="{{ addToCart }}" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:#cdff45;color:#04070b;border:none;border-radius:999px;padding:20px 28px;font-family:Barlow,sans-serif;font-size:14px;font-weight:700;letter-spacing:2.2px;cursor:pointer;box-shadow:0 0 40px rgba(205,255,69,.24);transition:transform .18s ease,box-shadow .18s ease" style-hover="transform:translateY(-2px);box-shadow:0 0 60px rgba(205,255,69,.46)">
+          ADD TO CART
+          <span style="font-size:19px;line-height:1">→</span>
+        </button>
+        <div style="text-align:center;font-size:11px;letter-spacing:2px;color:#6f8184">SHIPS IN 48H · 30-DAY CHEW-IT-OR-RETURN-IT</div>
+      </div>
+    </section>
+
+    <sc-if value="{{ showBuyBar }}" hint-placeholder-val="{{ true }}">
+      <section data-card="1" data-buybar="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:18px 18px 18px 26px;display:flex;align-items:center;flex-wrap:wrap;gap:26px 34px">
+        <img src="assets/trio.png" alt="Three BubbleFun packs" style="width:88px;display:block;border-radius:6px">
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="font-family:Anton,sans-serif;font-size:19px;letter-spacing:.4px;color:#ffffff">BUBBLEFUN</div>
+          <div style="font-size:12px;letter-spacing:1.6px;color:#8fa3a4">SUGAR-FREE CHEWING GUM</div>
+          <div style="display:flex;align-items:center;gap:9px;margin-top:3px">
+            <span style="color:#cdff45;font-size:13px;letter-spacing:2px">★★★★<span style="color:#4d5c5e">★</span></span>
+            <span style="font-size:12.5px;color:#8fa3a4">4.9 (2,345)</span>
+          </div>
+        </div>
+        <div data-buybar-divider="1" style="width:1px;align-self:stretch;background:rgba(255,255,255,.09);margin-left:14px"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:22px clamp(20px,2.6vw,44px);flex:1 1 300px;min-width:0;justify-content:center">
+          <div style="display:flex;align-items:center;gap:11px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c6d5d3" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h11v9H2z"></path><path d="M13 10h4.5l3 3.4V16H13z"></path><circle cx="6.5" cy="17.5" r="1.8"></circle><circle cx="17" cy="17.5" r="1.8"></circle></svg>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <div style="font-size:12.5px;font-weight:700;letter-spacing:1.4px;color:#ffffff">FAST</div>
+              <div style="font-size:11.5px;letter-spacing:1.4px;color:#8fa3a4">SHIPPING</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c6d5d3" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.4 12.2l2.6 2.6 4.6-5.2"></path></svg>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <div style="font-size:12.5px;font-weight:700;letter-spacing:1.4px;color:#ffffff">30-DAY</div>
+              <div style="font-size:11.5px;letter-spacing:1.4px;color:#8fa3a4">GUARANTEE</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c6d5d3" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3l7.5 3v6.4c0 4.6-3.2 7.4-7.5 8.6-4.3-1.2-7.5-4-7.5-8.6V6L12 3z"></path><path d="M9.2 12.2l2 2.2 3.6-4"></path></svg>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <div style="font-size:12.5px;font-weight:700;letter-spacing:1.4px;color:#ffffff">SECURE</div>
+              <div style="font-size:11.5px;letter-spacing:1.4px;color:#8fa3a4">PAYMENT</div>
+            </div>
+          </div>
+        </div>
+        <a data-buybar-cta="1" href="cart.html" style="display:flex;align-items:center;flex:none;gap:clamp(24px,3vw,60px);background:#cdff45;color:#04070b;border:none;border-radius:10px;padding:20px 28px 20px 34px;cursor:pointer;font-family:Barlow,sans-serif;box-shadow:0 0 46px rgba(205,255,69,.26);transition:transform .18s ease,box-shadow .18s ease" style-hover="transform:translateY(-2px);box-shadow:0 0 64px rgba(205,255,69,.46);color:#04070b">
+          <span style="display:flex;flex-direction:column;gap:3px;align-items:flex-start">
+            <span style="font-family:Anton,sans-serif;font-size:22px;letter-spacing:.4px">BUY NOW</span>
+            <span style="font-size:14px;font-weight:600">$2.49</span>
+          </span>
+          <span style="font-size:21px;line-height:1">→</span>
+        </a>
+      </section>
+    </sc-if>
+
+    <footer style="border-top:1px solid rgba(45,226,199,.16);margin-top:34px;padding:56px 4px 0;display:flex;flex-direction:column;gap:52px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:44px">
+        <div style="display:flex;flex-direction:column;gap:20px;max-width:280px">
+          <div style="display:flex;align-items:flex-start;gap:6px">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <div style="font-family:Anton,sans-serif;font-size:28px;line-height:1;color:#ffffff">BubbleFun</div>
+              <div style="font-size:11px;letter-spacing:2.6px;color:#7d8f92">FUTURE OF CHEWING</div>
+            </div>
+            <div style="color:#cdff45;font-size:17px;line-height:1;margin-top:-2px">✦</div>
+          </div>
+          <p style="margin:0;font-size:14.5px;line-height:1.65;color:#8fa3a4;text-wrap:pretty">Sugar-free gum engineered for cleaner teeth and bolder flavor.</p>
+          <div style="display:flex;align-items:center;gap:14px;padding-top:2px">
+            <a href="#" aria-label="Facebook" style="display:flex;opacity:.62;transition:opacity .18s ease,transform .18s ease" style-hover="opacity:1;transform:translateY(-2px)"><img src="assets/social-fb.png" alt="Facebook" style="width:34px;height:34px;display:block"></a>
+            <a href="#" aria-label="X" style="display:flex;opacity:.62;transition:opacity .18s ease,transform .18s ease" style-hover="opacity:1;transform:translateY(-2px)"><img src="assets/social-x.png" alt="X" style="width:34px;height:34px;display:block"></a>
+            <a href="#" aria-label="Instagram" style="display:flex;opacity:.62;transition:opacity .18s ease,transform .18s ease" style-hover="opacity:1;transform:translateY(-2px)"><img src="assets/social-ig.png" alt="Instagram" style="width:34px;height:34px;display:block"></a>
+            <a href="#" aria-label="LinkedIn" style="display:flex;opacity:.62;transition:opacity .18s ease,transform .18s ease" style-hover="opacity:1;transform:translateY(-2px)"><img src="assets/social-li.png" alt="LinkedIn" style="width:34px;height:34px;display:block"></a>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="font-size:11px;letter-spacing:2.4px;font-weight:600;color:#cdff45">SHOP</div>
+          <div style="display:flex;flex-direction:column;gap:13px;font-size:14.5px">
+            <a href="#flavors" style="color:#a9bcbd" style-hover="color:#ffffff">Mint Rush</a>
+            <a href="#flavors" style="color:#a9bcbd" style-hover="color:#ffffff">Strawberry Pop</a>
+            <a href="#flavors" style="color:#a9bcbd" style-hover="color:#ffffff">Citrus Zing</a>
+            <a href="#pop" style="color:#a9bcbd" style-hover="color:#ffffff">Variety 3-pack</a>
+            <a href="#pop" style="color:#a9bcbd" style-hover="color:#ffffff">Subscribe &amp; save</a>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="font-size:11px;letter-spacing:2.4px;font-weight:600;color:#cdff45">COMPANY</div>
+          <div style="display:flex;flex-direction:column;gap:13px;font-size:14.5px">
+            <a href="#about" style="color:#a9bcbd" style-hover="color:#ffffff">Our story</a>
+            <a href="#benefits" style="color:#a9bcbd" style-hover="color:#ffffff">Ingredients</a>
+            <a href="#benefits" style="color:#a9bcbd" style-hover="color:#ffffff">Dental science</a>
+            <a href="#" style="color:#a9bcbd" style-hover="color:#ffffff">Sustainability</a>
+            <a href="#" style="color:#a9bcbd" style-hover="color:#ffffff">Careers</a>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="font-size:11px;letter-spacing:2.4px;font-weight:600;color:#cdff45">SUPPORT</div>
+          <div style="display:flex;flex-direction:column;gap:13px;font-size:14.5px">
+            <a href="#" style="color:#a9bcbd" style-hover="color:#ffffff">Shipping &amp; returns</a>
+            <a href="#" style="color:#a9bcbd" style-hover="color:#ffffff">Track your order</a>
+            <a href="club.html" style="color:#a9bcbd" style-hover="color:#ffffff">Club &amp; rewards</a>
+            <a href="#" style="color:#a9bcbd" style-hover="color:#ffffff">FAQ</a>
+            <a href="#" style="color:#a9bcbd" style-hover="color:#ffffff">Contact us</a>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:300px">
+          <div style="font-size:11px;letter-spacing:2.4px;font-weight:600;color:#cdff45">STAY IN THE LOOP</div>
+          <p style="margin:0;font-size:14.5px;line-height:1.6;color:#8fa3a4">New flavors, drops and member-only offers.</p>
+          <div style="display:flex;align-items:center;gap:10px;border:1px solid rgba(45,226,199,.32);border-radius:999px;padding:6px 6px 6px 20px">
+            <input type="email" placeholder="Your email" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:14px">
+            <button style="flex:none;width:40px;height:40px;border-radius:50%;border:none;background:#cdff45;color:#04070b;font-size:17px;line-height:1;cursor:pointer;transition:filter .18s ease" style-hover="filter:brightness(1.12)">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,.08);padding:22px 0 6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px">
+        <div style="font-size:12.5px;letter-spacing:1.4px;color:#6f8184">© 2026 BubbleFun. All rights reserved.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:28px;font-size:12.5px;letter-spacing:1.4px">
+          <a href="#" style="color:#6f8184" style-hover="color:#cdff45">Privacy</a>
+          <a href="#" style="color:#6f8184" style-hover="color:#cdff45">Terms</a>
+          <a href="#" style="color:#6f8184" style-hover="color:#cdff45">Cookies</a>
+          <a href="#" style="color:#6f8184" style-hover="color:#cdff45">Accessibility</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showTrustChips&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Content&quot;},&quot;showBuyBar&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Content&quot;},&quot;clubPoints&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:2500,&quot;min&quot;:0,&quot;max&quot;:5000,&quot;step&quot;:100,&quot;unit&quot;:&quot;pts&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Club&quot;},&quot;packPrice&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:8.5,&quot;min&quot;:1,&quot;max&quot;:30,&quot;step&quot;:0.5,&quot;unit&quot;:&quot;$&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Pop for your price&quot;}}">
+const BF_FLAVORS = [
+  { id: 'mint', name: 'MINT RUSH', color: '#2de2c7' },
+  { id: 'straw', name: 'STRAWBERRY POP', color: '#ff3d7f' },
+  { id: 'citrus', name: 'CITRUS ZING', color: '#ff9124' }
+];
+
+function bfShuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+class Component extends DCLogic {
+  state = {
+    drawerOpen: false,
+    cart: 0,
+    deck: bfShuffle([5, 10, 15, 20, 25, 30]),
+    opened: [],
+    flavor: 'citrus',
+    qty: 2
+  };
+
+  pop(i) {
+    if (this.state.opened.length >= 3 || this.state.opened.indexOf(i) > -1) return;
+    this.setState(s => ({ opened: s.opened.concat(i) }));
+  }
+
+  reset() {
+    this.setState({ deck: bfShuffle([5, 10, 15, 20, 25, 30]), opened: [] });
+  }
+
+  renderVals() {
+    const pts = this.props.clubPoints ?? 2500;
+    const unit = this.props.packPrice ?? 8.5;
+    const { deck, opened, qty, flavor } = this.state;
+    const popsLeft = 3 - opened.length;
+    const best = opened.length ? Math.max(...opened.map(i => deck[i])) : 0;
+    const flavorObj = BF_FLAVORS.find(f => f.id === flavor) || BF_FLAVORS[0];
+    const list = unit * qty;
+    const final = list * (1 - best / 100);
+
+    const tiles = deck.map((d, i) => {
+      const open = opened.indexOf(i) > -1;
+      const isBest = open && d === best;
+      const spent = !open && popsLeft === 0;
+      return {
+        key: i,
+        label: open ? '-' + d + '%' : '?',
+        sub: open ? (isBest ? 'APPLIED' : 'BEATEN') : '',
+        bg: open ? (isBest ? 'rgba(205,255,69,.12)' : 'rgba(255,255,255,.03)') : 'rgba(255,255,255,.045)',
+        border: open ? (isBest ? '#cdff45' : 'rgba(255,255,255,.12)') : 'rgba(45,226,199,.3)',
+        color: open ? (isBest ? '#cdff45' : '#6f8184') : '#7d8f92',
+        size: open ? '30px' : '26px',
+        glow: isBest ? '0 0 34px rgba(205,255,69,.28)' : 'none',
+        cursor: open || spent ? 'default' : 'pointer',
+        opacity: spent ? '.45' : '1',
+        onPop: () => this.pop(i)
+      };
+    });
+
+    const flavorBtns = BF_FLAVORS.map(f => ({
+      key: f.id,
+      name: f.name,
+      dot: f.color,
+      border: flavor === f.id ? f.color : 'rgba(255,255,255,.12)',
+      bg: flavor === f.id ? 'rgba(255,255,255,.05)' : 'transparent',
+      color: flavor === f.id ? '#ffffff' : '#93a5a6',
+      onPick: () => this.setState({ flavor: f.id })
+    }));
+
+    const open = this.state.drawerOpen;
+    return {
+      cart: this.state.cart,
+      drawerState: open ? 'open' : 'closed',
+      toggleDrawer: () => this.setState(s => ({ drawerOpen: !s.drawerOpen })),
+      closeDrawer: () => this.setState({ drawerOpen: false }),
+      barTop: open ? 'translateY(6.6px) rotate(45deg)' : 'none',
+      barBottom: open ? 'translateY(-6.6px) rotate(-45deg)' : 'none',
+      barMidOpacity: open ? '0' : '1',
+      tiles,
+      flavorBtns,
+      qty,
+      flavorName: flavorObj.name,
+      popsLeftLabel: popsLeft === 0 ? 'NO POPS LEFT' : popsLeft + (popsLeft === 1 ? ' POP LEFT' : ' POPS LEFT'),
+      hasDiscount: best > 0,
+      bestLabel: '-' + best + '%',
+      listPrice: '$' + list.toFixed(2),
+      finalPrice: '$' + final.toFixed(2),
+      shipNote: qty >= 3 ? 'FREE SHIPPING UNLOCKED' : 'FREE SHIPPING OVER 3 PACKS',
+      dec: () => this.setState(s => ({ qty: Math.max(1, s.qty - 1) })),
+      inc: () => this.setState(s => ({ qty: Math.min(12, s.qty + 1) })),
+      resetPops: () => this.reset(),
+      showChips: this.props.showTrustChips ?? true,
+      showScrollHint: this.props.showScrollHint ?? true,
+      showBuyBar: this.props.showBuyBar ?? true,
+      progressWidth: Math.max(0, Math.min(100, (pts / 5000) * 100)) + '%',
+      addToCart: () => this.setState(s => ({ cart: s.cart + 1 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #04070b; }
+  a { color: #cdff45; text-decoration: none; }
+  a:hover { color: #e4ff8c; }
+  input::placeholder, textarea::placeholder { color: #5f7274; }
+  input, select, textarea { color-scheme: dark; }
+  [data-burger] { display: none; }
+  [data-drawer] { display: none; }
+  @media (max-width: 900px) {
+    [data-nav-desktop] { display: none !important; }
+    [data-burger] { display: flex !important; }
+    [data-drawer="open"] { display: flex !important; }
+    [data-header] { padding: 10px 20px !important; gap: 16px !important; }
+    [data-logo] { font-size: 26px !important; }
+    [data-page] { padding: 82px 20px 0 !important; }
+    [data-card] { padding: 26px 20px !important; }
+    [data-summary] { position: static !important; }
+  }
+  @media (max-width: 560px) {
+    [data-steps] { gap: 10px !important; }
+    [data-step-line] { display: none !important; }
+    [data-item-row] { grid-template-columns: 64px minmax(0, 1fr) !important; gap: 14px 16px !important; align-items: start !important; }
+    [data-item-total] { grid-column: 2 !important; }
+    [data-item-thumb] { width: 64px !important; height: 64px !important; }
+    [data-item-img] { width: 48px !important; height: 48px !important; }
+  }
+</style>
+</helmet>
+
+<div style="background:#04070b;color:#e8f2f0;font-family:Barlow,sans-serif;min-height:100vh;padding:0 0 40px;overflow-x:hidden">
+
+  <div style="position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(4,7,11,.42);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border-bottom:1px solid rgba(45,226,199,.13)">
+    <header data-header="1" style="max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:14px 36px">
+      <a href="index.html" style="display:flex;align-items:flex-start;gap:6px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div data-logo="1" style="font-family:Anton,sans-serif;font-size:34px;letter-spacing:-0.5px;line-height:1;color:#ffffff">BubbleFun</div>
+          <div style="font-size:11px;letter-spacing:2.6px;color:#7d8f92">FUTURE OF CHEWING</div>
+        </div>
+        <div style="color:#cdff45;font-size:20px;line-height:1;margin-top:-4px">✦</div>
+      </a>
+      <nav data-nav-desktop="1" style="display:flex;gap:44px;font-size:13px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3">
+        <a href="index.html#benefits" style="color:#c6d5d3" style-hover="color:#cdff45">BENEFITS</a>
+        <a href="index.html#pop" style="color:#c6d5d3" style-hover="color:#cdff45">POP TO DISCOUNT</a>
+        <a href="club.html" style="color:#c6d5d3" style-hover="color:#cdff45">CLUB</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:22px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c6d5d3" stroke-width="1.6"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
+        <div style="position:relative;display:flex">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#cdff45" stroke-width="1.6"><path d="M5 8h14l-1.2 12H6.2L5 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+          <div style="position:absolute;right:-8px;bottom:-6px;min-width:18px;height:18px;border-radius:9px;background:#cdff45;color:#04070b;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px">{{ itemCount }}</div>
+        </div>
+        <button data-burger="1" onClick="{{ toggleDrawer }}" aria-label="Menu" style="width:44px;height:44px;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent;border:none;cursor:pointer;padding:0;margin-right:-10px">
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:transform .22s ease;transform: {{ barTop }}"></span>
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:opacity .18s ease;opacity: {{ barMidOpacity }}"></span>
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:transform .22s ease;transform: {{ barBottom }}"></span>
+        </button>
+      </div>
+    </header>
+    <nav data-drawer="{{ drawerState }}" style="flex-direction:column;gap:0;padding:6px 20px 20px;background:rgba(4,7,11,.9);border-top:1px solid rgba(45,226,199,.13)">
+      <a href="index.html" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">HOME</a>
+      <a href="index.html#benefits" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">BENEFITS</a>
+      <a href="index.html#pop" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">POP TO DISCOUNT</a>
+      <a href="club.html" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3">CLUB</a>
+    </nav>
+  </div>
+
+  <div data-page="1" style="max-width:1360px;margin:0 auto;padding:118px 32px 0;display:flex;flex-direction:column;gap:26px">
+
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 40px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:12px;letter-spacing:2.4px;color:#7d8f92">
+          <a href="index.html" style="color:#7d8f92" style-hover="color:#cdff45">HOME</a> / CHECKOUT
+        </div>
+        <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
+          <div style="font-family:Anton,sans-serif;font-size:clamp(40px,5vw,58px);line-height:1;color:#ffffff">YOUR CART</div>
+          <div style="font-family:Anton,sans-serif;font-size:clamp(40px,5vw,58px);line-height:1;color:#cdff45">{{ itemCount }}</div>
+        </div>
+      </div>
+      <div data-steps="1" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:26px;height:26px;border-radius:50%;background:#cdff45;color:#04070b;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span>
+          <span style="font-size:12px;letter-spacing:2px;font-weight:600;color:#ffffff">CART</span>
+        </div>
+        <span data-step-line="1" style="width:34px;height:1px;background:rgba(255,255,255,.18)"></span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:26px;height:26px;border-radius:50%;background:#cdff45;color:#04070b;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span>
+          <span style="font-size:12px;letter-spacing:2px;font-weight:600;color:#ffffff">DELIVERY</span>
+        </div>
+        <span data-step-line="1" style="width:34px;height:1px;background:rgba(255,255,255,.18)"></span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:26px;height:26px;border-radius:50%;background:#cdff45;color:#04070b;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span>
+          <span style="font-size:12px;letter-spacing:2px;font-weight:600;color:#ffffff">PAYMENT</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px;align-items:start">
+
+      <div style="display:flex;flex-direction:column;gap:22px">
+
+        <section data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:34px;display:flex;flex-direction:column;gap:26px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px">
+            <div style="font-family:Anton,sans-serif;font-size:23px;letter-spacing:.4px;color:#ffffff">1 · YOUR ITEMS</div>
+            <div style="font-size:12px;letter-spacing:2px;color:#7d8f92">{{ itemCount }} PACKS</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <sc-for list="{{ items }}" as="it" hint-placeholder-count="3">
+              <div data-item-row="1" style="display:grid;grid-template-columns:78px 1fr auto;gap:22px;align-items:center;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.07)">
+                <div data-item-thumb="1" style="width:78px;height:78px;flex:none;border-radius:10px;border:1px solid;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.03);border-color: {{ it.tint }}">
+                  <img data-item-img="1" src="{{ it.img }}" alt="{{ it.name }}" style="width:60px;height:60px;object-fit:contain;display:block;margin:auto">
+                </div>
+                <div style="display:flex;flex-direction:column;gap:7px;min-width:0">
+                  <div style="font-family:Anton,sans-serif;font-size:19px;letter-spacing:.4px;color:#ffffff">{{ it.name }}</div>
+                  <div style="font-size:12.5px;letter-spacing:1.4px;color:#8fa3a4">3-PACK · SUGAR FREE · {{ it.unitLabel }} EACH</div>
+                  <div style="display:flex;align-items:center;gap:16px;padding-top:5px">
+                    <div style="display:flex;align-items:center;gap:12px;border:1px solid rgba(45,226,199,.32);border-radius:999px;padding:5px 8px">
+                      <button onClick="{{ it.dec }}" style="width:30px;height:30px;border-radius:50%;border:none;background:transparent;color:#dff5f1;font-size:17px;line-height:1;cursor:pointer;transition:background .18s ease" style-hover="background:rgba(45,226,199,.18)">−</button>
+                      <span style="font-family:Anton,sans-serif;font-size:16px;color:#ffffff;min-width:16px;text-align:center">{{ it.qty }}</span>
+                      <button onClick="{{ it.inc }}" style="width:30px;height:30px;border-radius:50%;border:none;background:transparent;color:#dff5f1;font-size:17px;line-height:1;cursor:pointer;transition:background .18s ease" style-hover="background:rgba(45,226,199,.18)">+</button>
+                    </div>
+                    <button onClick="{{ it.remove }}" style="background:transparent;border:none;padding:0;font-family:Barlow,sans-serif;font-size:12px;letter-spacing:1.8px;font-weight:600;color:#6f8184;cursor:pointer;transition:color .18s ease" style-hover="color:#ff3d7f">REMOVE</button>
+                  </div>
+                </div>
+                <div data-item-total="1" style="font-family:Anton,sans-serif;font-size:22px;color:#cdff45;white-space:nowrap">{{ it.lineTotal }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:26px 0;text-align:center;font-size:14.5px;color:#8fa3a4">Your cart is empty. <a href="index.html#pop">Pick a flavor →</a></div>
+          </sc-if>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+            <div style="display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0;border:1px solid rgba(45,226,199,.3);border-radius:999px;padding:5px 5px 5px 20px">
+              <input value="{{ promo }}" onChange="{{ setPromo }}" placeholder="Promo code" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:14px">
+              <button onClick="{{ applyPromo }}" style="flex:none;border:none;border-radius:999px;background:rgba(45,226,199,.16);color:#dff5f1;padding:11px 20px;font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.8px;cursor:pointer;transition:background .18s ease" style-hover="background:rgba(45,226,199,.3)">APPLY</button>
+            </div>
+            <div style="font-size:12.5px;letter-spacing:1.4px;color: {{ promoColor }}">{{ promoMsg }}</div>
+          </div>
+        </section>
+
+        <section data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:34px;display:flex;flex-direction:column;gap:26px">
+          <div style="font-family:Anton,sans-serif;font-size:23px;letter-spacing:.4px;color:#ffffff">2 · DELIVERY DETAILS</div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px">
+            <label style="display:flex;flex-direction:column;gap:9px">
+              <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">FIRST NAME</span>
+              <input placeholder="Ana" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:9px">
+              <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">LAST NAME</span>
+              <input placeholder="Petrova" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:9px">
+              <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">EMAIL</span>
+              <input type="email" placeholder="ana@email.com" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:9px">
+              <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">PHONE</span>
+              <input type="tel" placeholder="+389 70 000 000" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+            </label>
+          </div>
+
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">STREET ADDRESS</span>
+            <input placeholder="Bul. Partizanski Odredi 15/3" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:18px">
+            <label style="display:flex;flex-direction:column;gap:9px">
+              <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">CITY</span>
+              <input placeholder="Skopje" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:9px">
+              <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">POSTAL CODE</span>
+              <input placeholder="1000" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:9px">
+              <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">COUNTRY</span>
+              <select style="background:#0b1219;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;cursor:pointer;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+                <option>North Macedonia</option>
+                <option>Serbia</option>
+                <option>Bulgaria</option>
+                <option>Greece</option>
+                <option>Albania</option>
+              </select>
+            </label>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">SHIPPING METHOD</span>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px">
+              <sc-for list="{{ shipOptions }}" as="s" hint-placeholder-count="3">
+                <button onClick="{{ s.pick }}" style="text-align:left;border:1px solid;border-radius:12px;padding:18px 20px;cursor:pointer;font-family:Barlow,sans-serif;display:flex;flex-direction:column;gap:6px;transition:border-color .18s ease,background .18s ease;background: {{ s.bg }};border-color: {{ s.border }}">
+                  <span style="font-size:13px;font-weight:700;letter-spacing:1.6px;color: {{ s.color }}">{{ s.name }}</span>
+                  <span style="font-size:13px;color:#8fa3a4">{{ s.eta }}</span>
+                  <span style="font-family:Anton,sans-serif;font-size:17px;color:#cdff45;padding-top:3px">{{ s.priceLabel }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">DELIVERY NOTE (OPTIONAL)</span>
+            <textarea rows="3" placeholder="Leave with the neighbour, ring twice…" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;resize:vertical;transition:border-color .18s ease" style-focus="border-color:#2de2c7"></textarea>
+          </label>
+        </section>
+
+        <section data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:34px;display:flex;flex-direction:column;gap:26px">
+          <div style="font-family:Anton,sans-serif;font-size:23px;letter-spacing:.4px;color:#ffffff">3 · PAYMENT</div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px">
+            <sc-for list="{{ payOptions }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.pick }}" style="border:1px solid;border-radius:12px;padding:16px 14px;cursor:pointer;font-family:Barlow,sans-serif;font-size:12.5px;font-weight:700;letter-spacing:1.6px;transition:border-color .18s ease,background .18s ease;background: {{ p.bg }};border-color: {{ p.border }};color: {{ p.color }}">{{ p.name }}</button>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ isCard }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <label style="display:flex;flex-direction:column;gap:9px">
+                <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">CARD NUMBER</span>
+                <input placeholder="4242 4242 4242 4242" inputmode="numeric" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;letter-spacing:1.4px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+              </label>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:18px">
+                <label style="display:flex;flex-direction:column;gap:9px">
+                  <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">EXPIRY</span>
+                  <input placeholder="09 / 28" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+                </label>
+                <label style="display:flex;flex-direction:column;gap:9px">
+                  <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">CVC</span>
+                  <input placeholder="123" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+                </label>
+                <label style="display:flex;flex-direction:column;gap:9px">
+                  <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">NAME ON CARD</span>
+                  <input placeholder="ANA PETROVA" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+                </label>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isRedirect }}" hint-placeholder-val="{{ false }}">
+            <div style="border:1px dashed rgba(45,226,199,.3);border-radius:12px;padding:26px;font-size:14.5px;line-height:1.6;color:#8fa3a4;text-wrap:pretty">{{ redirectNote }}</div>
+          </sc-if>
+
+          <button onClick="{{ toggleSameAddress }}" style="display:flex;align-items:center;gap:14px;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;font-family:Barlow,sans-serif">
+            <span style="width:22px;height:22px;flex:none;border-radius:6px;border:1px solid;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;background: {{ sameBg }};border-color: {{ sameBorder }};color:#04070b">{{ sameMark }}</span>
+            <span style="font-size:14.5px;color:#a9bcbd">Billing address is the same as delivery address</span>
+          </button>
+        </section>
+      </div>
+
+      <aside data-card="1" data-summary="1" style="position:sticky;top:118px;border:1px solid rgba(205,255,69,.28);border-radius:16px;background:linear-gradient(180deg,#0b1219,#070d12);padding:34px;display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:23px;letter-spacing:.4px;color:#ffffff">ORDER</div>
+          <div style="font-family:Anton,sans-serif;font-size:23px;letter-spacing:.4px;color:#cdff45">SUMMARY</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:15px;font-size:14.5px">
+          <div style="display:flex;justify-content:space-between;gap:16px">
+            <span style="color:#a9bcbd">Subtotal</span>
+            <span style="color:#ffffff">{{ subtotal }}</span>
+          </div>
+          <sc-if value="{{ hasDiscount }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;justify-content:space-between;gap:16px">
+              <span style="color:#a9bcbd">Discount {{ discountLabel }}</span>
+              <span style="color:#cdff45">−{{ discountAmount }}</span>
+            </div>
+          </sc-if>
+          <div style="display:flex;justify-content:space-between;gap:16px">
+            <span style="color:#a9bcbd">Shipping · {{ shipName }}</span>
+            <span style="color:#ffffff">{{ shipCost }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:16px">
+            <span style="color:#a9bcbd">VAT (18%)</span>
+            <span style="color:#ffffff">{{ vat }}</span>
+          </div>
+        </div>
+
+        <div style="height:1px;background:rgba(255,255,255,.1)"></div>
+
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px">
+          <span style="font-size:12px;letter-spacing:2.2px;color:#7d8f92">TOTAL</span>
+          <span style="font-family:Anton,sans-serif;font-size:38px;line-height:1;color:#cdff45">{{ total }}</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <div style="height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden">
+            <div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#2de2c7,#cdff45);box-shadow:0 0 16px rgba(205,255,69,.5);transition:width .3s ease;width: {{ freeShipWidth }}"></div>
+          </div>
+          <div style="font-size:12px;letter-spacing:1.6px;color:#8fa3a4">{{ freeShipNote }}</div>
+        </div>
+
+        <button onClick="{{ placeOrder }}" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:#cdff45;color:#04070b;border:none;border-radius:999px;padding:21px 28px;font-family:Barlow,sans-serif;font-size:14px;font-weight:700;letter-spacing:2.2px;cursor:pointer;box-shadow:0 0 44px rgba(205,255,69,.26);transition:transform .18s ease,box-shadow .18s ease" style-hover="transform:translateY(-2px);box-shadow:0 0 62px rgba(205,255,69,.48)">
+          {{ payLabel }}
+          <span style="font-size:19px;line-height:1">→</span>
+        </button>
+
+        <sc-if value="{{ placed }}" hint-placeholder-val="{{ false }}">
+          <div style="border:1px solid rgba(45,226,199,.4);border-radius:12px;background:rgba(45,226,199,.1);padding:18px 20px;display:flex;flex-direction:column;gap:5px">
+            <div style="font-size:13px;font-weight:700;letter-spacing:1.6px;color:#ffffff">ORDER CONFIRMED</div>
+            <div style="font-size:13.5px;color:#a9bcbd">{{ orderRef }} · confirmation sent by email</div>
+          </div>
+        </sc-if>
+
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:2px">
+          <div style="display:flex;align-items:center;gap:11px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linejoin="round" style="flex:none"><path d="M12 3l7.5 3v6.4c0 4.6-3.2 7.4-7.5 8.6-4.3-1.2-7.5-4-7.5-8.6V6L12 3z"></path><path d="M9.2 12.2l2 2.2 3.6-4"></path></svg>
+            <span style="font-size:13px;color:#8fa3a4">Encrypted payment · 3-D Secure</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.4" stroke-linejoin="round" style="flex:none"><path d="M2 7h11v9H2z"></path><path d="M13 10h4.5l3 3.4V16H13z"></path><circle cx="6.5" cy="17.5" r="1.8"></circle><circle cx="17" cy="17.5" r="1.8"></circle></svg>
+            <span style="font-size:13px;color:#8fa3a4">Ships in 48h from Skopje</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linecap="round" style="flex:none"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.4 12.2l2.6 2.6 4.6-5.2"></path></svg>
+            <span style="font-size:13px;color:#8fa3a4">30-day chew-it-or-return-it</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer style="border-top:1px solid rgba(45,226,199,.16);margin-top:34px;padding:40px 4px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px">
+      <div style="font-size:12.5px;letter-spacing:1.4px;color:#6f8184">© 2026 BubbleFun. All rights reserved.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:28px;font-size:12.5px;letter-spacing:1.4px">
+        <a href="#" style="color:#6f8184" style-hover="color:#cdff45">Privacy</a>
+        <a href="#" style="color:#6f8184" style-hover="color:#cdff45">Terms</a>
+        <a href="#" style="color:#6f8184" style-hover="color:#cdff45">Shipping</a>
+        <a href="#" style="color:#6f8184" style-hover="color:#cdff45">Contact</a>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;freeShippingAt&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:30,&quot;min&quot;:0,&quot;max&quot;:100,&quot;step&quot;:5,&quot;unit&quot;:&quot;$&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Checkout&quot;},&quot;vatRate&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:18,&quot;min&quot;:0,&quot;max&quot;:30,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Checkout&quot;}}">
+const BF_SHIPPING = [
+  { id: 'standard', name: 'STANDARD', eta: '3–5 working days', price: 2.9 },
+  { id: 'express', name: 'EXPRESS', eta: 'Next working day', price: 5.9 },
+  { id: 'pickup', name: 'PICKUP POINT', eta: 'Ready in 48h', price: 0 }
+];
+
+const BF_PAYMENTS = [
+  { id: 'card', name: 'CARD' },
+  { id: 'paypal', name: 'PAYPAL' },
+  { id: 'cod', name: 'CASH ON DELIVERY' }
+];
+
+const BF_PROMOS = { POP15: 15, CHEW10: 10, CLUB20: 20 };
+
+const money = n => '$' + n.toFixed(2);
+
+class Component extends DCLogic {
+  state = {
+    drawerOpen: false,
+    items: [
+      { id: 'mint', name: 'MINT RUSH', img: 'assets/pack-mint.png', tint: 'rgba(45,226,199,.45)', price: 8.5, qty: 2 },
+      { id: 'straw', name: 'STRAWBERRY POP', img: 'assets/pack-straw.png', tint: 'rgba(255,61,127,.45)', price: 8.5, qty: 1 },
+      { id: 'citrus', name: 'CITRUS ZING', img: 'assets/pack-citrus.png', tint: 'rgba(255,145,36,.45)', price: 8.5, qty: 1 }
+    ],
+    promo: '',
+    appliedPromo: null,
+    promoMsg: '',
+    promoOk: false,
+    ship: 'standard',
+    pay: 'card',
+    sameAddress: true,
+    placed: false,
+    orderRef: ''
+  };
+
+  setQty(id, delta) {
+    this.setState(s => ({
+      items: s.items.map(i => i.id === id ? Object.assign({}, i, { qty: Math.max(1, Math.min(24, i.qty + delta)) }) : i)
+    }));
+  }
+
+  remove(id) {
+    this.setState(s => ({ items: s.items.filter(i => i.id !== id) }));
+  }
+
+  applyPromo() {
+    const code = (this.state.promo || '').trim().toUpperCase();
+    if (BF_PROMOS[code]) {
+      this.setState({ appliedPromo: code, promoOk: true, promoMsg: code + ' applied · −' + BF_PROMOS[code] + '%' });
+    } else {
+      this.setState({ appliedPromo: null, promoOk: false, promoMsg: code ? 'Code not recognised' : '' });
+    }
+  }
+
+  renderVals() {
+    const freeAt = this.props.freeShippingAt ?? 30;
+    const vatRate = this.props.vatRate ?? 18;
+    const { items, ship, pay, sameAddress, appliedPromo, placed } = this.state;
+
+    const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
+    const itemCount = items.reduce((a, i) => a + i.qty, 0);
+    const pct = appliedPromo ? BF_PROMOS[appliedPromo] : 0;
+    const discount = subtotal * pct / 100;
+    const afterDiscount = subtotal - discount;
+    const shipObj = BF_SHIPPING.find(s => s.id === ship) || BF_SHIPPING[0];
+    const shipFree = afterDiscount >= freeAt || shipObj.price === 0;
+    const shipCost = shipFree ? 0 : shipObj.price;
+    const vat = afterDiscount * vatRate / 100;
+    const total = afterDiscount + shipCost + vat;
+    const remaining = Math.max(0, freeAt - afterDiscount);
+
+    const dOpen = this.state.drawerOpen;
+    return {
+      drawerState: dOpen ? 'open' : 'closed',
+      toggleDrawer: () => this.setState(s => ({ drawerOpen: !s.drawerOpen })),
+      barTop: dOpen ? 'translateY(6.6px) rotate(45deg)' : 'none',
+      barBottom: dOpen ? 'translateY(-6.6px) rotate(-45deg)' : 'none',
+      barMidOpacity: dOpen ? '0' : '1',
+      items: items.map(i => ({
+        key: i.id,
+        name: i.name,
+        img: i.img,
+        tint: i.tint,
+        qty: i.qty,
+        unitLabel: money(i.price),
+        lineTotal: money(i.price * i.qty),
+        inc: () => this.setQty(i.id, 1),
+        dec: () => this.setQty(i.id, -1),
+        remove: () => this.remove(i.id)
+      })),
+      isEmpty: items.length === 0,
+      itemCount,
+      promo: this.state.promo,
+      promoMsg: this.state.promoMsg,
+      promoColor: this.state.promoOk ? '#cdff45' : '#ff3d7f',
+      setPromo: e => this.setState({ promo: e.target.value }),
+      applyPromo: () => this.applyPromo(),
+
+      shipOptions: BF_SHIPPING.map(s => ({
+        key: s.id,
+        name: s.name,
+        eta: s.eta,
+        priceLabel: s.price === 0 ? 'FREE' : money(s.price),
+        bg: ship === s.id ? 'rgba(45,226,199,.12)' : 'transparent',
+        border: ship === s.id ? '#2de2c7' : 'rgba(255,255,255,.12)',
+        color: ship === s.id ? '#ffffff' : '#93a5a6',
+        pick: () => this.setState({ ship: s.id })
+      })),
+
+      payOptions: BF_PAYMENTS.map(p => ({
+        key: p.id,
+        name: p.name,
+        bg: pay === p.id ? 'rgba(205,255,69,.12)' : 'transparent',
+        border: pay === p.id ? '#cdff45' : 'rgba(255,255,255,.12)',
+        color: pay === p.id ? '#ffffff' : '#93a5a6',
+        pick: () => this.setState({ pay: p.id })
+      })),
+      isCard: pay === 'card',
+      isRedirect: pay !== 'card',
+      redirectNote: pay === 'paypal'
+        ? 'You will be redirected to PayPal to approve the payment, then returned here to confirm your order.'
+        : 'Pay the courier in cash on delivery. A 1.50 handling fee may apply outside Skopje.',
+
+      sameBg: sameAddress ? '#cdff45' : 'transparent',
+      sameBorder: sameAddress ? '#cdff45' : 'rgba(255,255,255,.22)',
+      sameMark: sameAddress ? '✓' : '',
+      toggleSameAddress: () => this.setState(s => ({ sameAddress: !s.sameAddress })),
+
+      subtotal: money(subtotal),
+      hasDiscount: pct > 0,
+      discountLabel: '(' + pct + '%)',
+      discountAmount: money(discount),
+      shipName: shipObj.name,
+      shipCost: shipCost === 0 ? 'FREE' : money(shipCost),
+      vat: money(vat),
+      total: money(total),
+      freeShipWidth: Math.min(100, freeAt === 0 ? 100 : (afterDiscount / freeAt) * 100) + '%',
+      freeShipNote: remaining === 0
+        ? 'FREE SHIPPING UNLOCKED'
+        : money(remaining) + ' AWAY FROM FREE SHIPPING',
+
+      payLabel: placed ? 'ORDER PLACED' : 'PAY ' + money(total),
+      placed,
+      orderRef: this.state.orderRef,
+      placeOrder: () => this.setState({
+        placed: true,
+        orderRef: 'BF-' + Math.floor(100000 + Math.random() * 899999)
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

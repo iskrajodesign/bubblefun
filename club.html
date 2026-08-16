@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #04070b; }
+  a { color: #cdff45; text-decoration: none; }
+  a:hover { color: #e4ff8c; }
+  [id] { scroll-margin-top: 118px; }
+  input::placeholder { color: #5f7274; }
+  input, select { color-scheme: dark; }
+  [data-burger] { display: none; }
+  [data-drawer] { display: none; }
+  @media (max-width: 900px) {
+    [data-nav-desktop] { display: none !important; }
+    [data-burger] { display: flex !important; }
+    [data-drawer="open"] { display: flex !important; }
+    [data-header] { padding: 10px 20px !important; gap: 16px !important; }
+    [data-logo] { font-size: 26px !important; }
+    [data-page] { padding: 82px 20px 0 !important; }
+    [data-card] { padding: 26px 20px !important; }
+  }
+  @media (max-width: 560px) {
+    [data-cta-row] { flex-direction: column !important; align-items: stretch !important; }
+    [data-cta-row] > a { justify-content: space-between !important; text-align: center; }
+  }
+</style>
+</helmet>
+
+<div style="background:#04070b;color:#e8f2f0;font-family:Barlow,sans-serif;min-height:100vh;padding:0 0 40px;overflow-x:hidden">
+
+  <div style="position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(4,7,11,.42);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border-bottom:1px solid rgba(45,226,199,.13)">
+    <header data-header="1" style="max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:14px 36px">
+      <a href="index.html" style="display:flex;align-items:flex-start;gap:6px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div data-logo="1" style="font-family:Anton,sans-serif;font-size:34px;letter-spacing:-0.5px;line-height:1;color:#ffffff">BubbleFun</div>
+          <div style="font-size:11px;letter-spacing:2.6px;color:#7d8f92">FUTURE OF CHEWING</div>
+        </div>
+        <div style="color:#cdff45;font-size:20px;line-height:1;margin-top:-4px">✦</div>
+      </a>
+      <nav data-nav-desktop="1" style="display:flex;gap:44px;font-size:13px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3">
+        <a href="index.html#benefits" style="color:#c6d5d3" style-hover="color:#cdff45">BENEFITS</a>
+        <a href="index.html#pop" style="color:#c6d5d3" style-hover="color:#cdff45">POP TO DISCOUNT</a>
+        <a href="#join" style="color:#cdff45">CLUB</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:22px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c6d5d3" stroke-width="1.6"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
+        <a href="cart.html" aria-label="Cart" style="position:relative;display:flex">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c6d5d3" stroke-width="1.6"><path d="M5 8h14l-1.2 12H6.2L5 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+          <div style="position:absolute;right:-8px;bottom:-6px;min-width:18px;height:18px;border-radius:9px;background:#cdff45;color:#04070b;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px">4</div>
+        </a>
+        <button data-burger="1" onClick="{{ toggleDrawer }}" aria-label="Menu" style="width:44px;height:44px;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent;border:none;cursor:pointer;padding:0;margin-right:-10px">
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:transform .22s ease;transform: {{ barTop }}"></span>
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:opacity .18s ease;opacity: {{ barMidOpacity }}"></span>
+          <span style="width:20px;height:1.6px;background:#cdff45;border-radius:2px;transition:transform .22s ease;transform: {{ barBottom }}"></span>
+        </button>
+      </div>
+    </header>
+    <nav data-drawer="{{ drawerState }}" style="flex-direction:column;gap:0;padding:6px 20px 20px;background:rgba(4,7,11,.9);border-top:1px solid rgba(45,226,199,.13)">
+      <a href="index.html" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">HOME</a>
+      <a onClick="{{ closeDrawer }}" href="#tiers" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">TIERS</a>
+      <a onClick="{{ closeDrawer }}" href="#join" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3;border-bottom:1px solid rgba(255,255,255,.07)">JOIN</a>
+      <a href="cart.html" style="padding:16px 4px;font-size:14px;letter-spacing:2.2px;font-weight:600;color:#c6d5d3">CART</a>
+    </nav>
+  </div>
+
+  <div data-page="1" style="max-width:1360px;margin:0 auto;padding:118px 32px 0;display:flex;flex-direction:column;gap:22px">
+
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:44px;align-items:center;padding:24px 0 10px">
+      <div style="display:flex;flex-direction:column;gap:26px">
+        <div style="font-size:12px;letter-spacing:2.4px;color:#7d8f92">
+          <a href="index.html" style="color:#7d8f92" style-hover="color:#cdff45">HOME</a> / CLUB
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0">
+          <div style="font-family:Anton,sans-serif;font-size:clamp(48px,6.4vw,86px);line-height:.94;color:#ffffff">JOIN THE</div>
+          <div style="font-family:Anton,sans-serif;font-size:clamp(48px,6.4vw,86px);line-height:.94;color:#cdff45;text-shadow:0 0 40px rgba(205,255,69,.3)">BUBBLEFUN CLUB</div>
+        </div>
+        <p style="margin:0;max-width:460px;font-size:17px;line-height:1.65;color:#a9bcbd;text-wrap:pretty">Chew more. Earn more. Smile more. Membership is free, points never expire while you stay active, and every tier unlocks something the shop doesn't sell.</p>
+        <div data-cta-row="1" style="display:flex;flex-wrap:wrap;gap:14px">
+          <a href="#join" style="display:flex;align-items:center;gap:44px;background:#cdff45;color:#04070b;border-radius:999px;padding:19px 26px 19px 32px;font-size:14px;font-weight:700;letter-spacing:2.2px;box-shadow:0 0 44px rgba(205,255,69,.26);transition:transform .18s ease,box-shadow .18s ease" style-hover="transform:translateY(-2px);box-shadow:0 0 62px rgba(205,255,69,.48);color:#04070b">
+            CREATE MY ACCOUNT
+            <span style="font-size:19px;line-height:1">→</span>
+          </a>
+          <a href="#tiers" style="border:1px solid rgba(45,226,199,.4);border-radius:999px;padding:19px 30px;font-size:14px;font-weight:700;letter-spacing:2.2px;color:#dff5f1;transition:background .18s ease" style-hover="background:rgba(45,226,199,.14);color:#dff5f1">SEE THE TIERS</a>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:30px 46px;padding-top:8px">
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="font-family:Anton,sans-serif;font-size:29px;color:#ffffff">1 PT</div>
+            <div style="font-size:12px;letter-spacing:1.6px;color:#8fa3a4">PER $1 SPENT</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="font-family:Anton,sans-serif;font-size:29px;color:#ffffff">3</div>
+            <div style="font-size:12px;letter-spacing:1.6px;color:#8fa3a4">MEMBER TIERS</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="font-family:Anton,sans-serif;font-size:29px;color:#ffffff">$0</div>
+            <div style="font-size:12px;letter-spacing:1.6px;color:#8fa3a4">TO JOIN</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="border:1px solid rgba(205,255,69,.3);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0b1219,#070d12);display:flex;flex-direction:column">
+        <div data-card="1" style="padding:34px;display:flex;flex-direction:column;gap:26px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+            <div style="display:flex;flex-direction:column;gap:1px">
+              <div style="font-family:Anton,sans-serif;font-size:24px;color:#ffffff">BUBBLEFUN</div>
+              <div style="font-family:Anton,sans-serif;font-size:24px;color:#cdff45">CLUB</div>
+            </div>
+            <div style="color:#cdff45;font-size:20px;line-height:1">✦</div>
+          </div>
+          <div style="height:1px;background:rgba(255,255,255,.12)"></div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">{{ tierLabel }} · SIMULATE YOUR BALANCE</div>
+            <div style="display:flex;align-items:baseline;gap:9px">
+              <div style="font-family:Anton,sans-serif;font-size:42px;line-height:1;color:#cdff45">{{ pointsLabel }}</div>
+              <div style="font-size:13px;letter-spacing:1.6px;color:#c6d5d3">PTS</div>
+            </div>
+          </div>
+          <input type="range" min="0" max="10000" step="100" value="{{ points }}" onChange="{{ setPoints }}" style="width:100%;accent-color:#cdff45;cursor:pointer">
+          <div style="height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden">
+            <div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#2de2c7,#cdff45);box-shadow:0 0 16px rgba(205,255,69,.5);transition:width .25s ease;width: {{ tierProgress }}"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:16px;font-size:11.5px;letter-spacing:1.6px;color:#7d8f92">
+            <span>{{ tierName }}</span>
+            <span>{{ nextTierNote }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;padding-top:4px">
+            <sc-for list="{{ activePerks }}" as="p" hint-placeholder-count="4">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span style="color:#cdff45;font-size:14px;line-height:1.5">✦</span>
+                <span style="font-size:14px;line-height:1.5;color:#a9bcbd">{{ p.text }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <a href="#join" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:#cdff45;color:#04070b;padding:20px 28px;font-size:13.5px;font-weight:700;letter-spacing:2px;transition:filter .18s ease" style-hover="filter:brightness(1.1);color:#04070b">
+          JOIN THE CLUB
+          <span style="font-size:17px;line-height:1">→</span>
+        </a>
+      </div>
+    </section>
+
+    <section data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:44px;display:flex;flex-direction:column;gap:34px">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#ffffff">HOW IT</div>
+        <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#cdff45">WORKS</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px">
+        <div style="display:flex;flex-direction:column;gap:14px;border:1px solid rgba(45,226,199,.22);border-radius:12px;padding:28px">
+          <div style="font-family:Anton,sans-serif;font-size:30px;color:#cdff45">01</div>
+          <div style="font-size:14px;font-weight:700;letter-spacing:1.6px;color:#ffffff">CREATE YOUR ACCOUNT</div>
+          <div style="font-size:14.5px;line-height:1.6;color:#8fa3a4">Free, takes a minute. You get 200 welcome points the moment you confirm your email.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;border:1px solid rgba(45,226,199,.22);border-radius:12px;padding:28px">
+          <div style="font-family:Anton,sans-serif;font-size:30px;color:#cdff45">02</div>
+          <div style="font-size:14px;font-weight:700;letter-spacing:1.6px;color:#ffffff">EARN ON EVERYTHING</div>
+          <div style="font-size:14.5px;line-height:1.6;color:#8fa3a4">1 point per $1 spent, plus bonus points for reviews, referrals and birthdays.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;border:1px solid rgba(45,226,199,.22);border-radius:12px;padding:28px">
+          <div style="font-family:Anton,sans-serif;font-size:30px;color:#cdff45">03</div>
+          <div style="font-size:14px;font-weight:700;letter-spacing:1.6px;color:#ffffff">CLIMB THE TIERS</div>
+          <div style="font-size:14.5px;line-height:1.6;color:#8fa3a4">Every 2,500 points moves you up. Higher tiers keep their perks for a full year.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;border:1px solid rgba(45,226,199,.22);border-radius:12px;padding:28px">
+          <div style="font-family:Anton,sans-serif;font-size:30px;color:#cdff45">04</div>
+          <div style="font-size:14px;font-weight:700;letter-spacing:1.6px;color:#ffffff">SPEND YOUR POINTS</div>
+          <div style="font-size:14.5px;line-height:1.6;color:#8fa3a4">Trade points for packs, merch and early access at checkout. No minimum order.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tiers" data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:44px;display:flex;flex-direction:column;gap:34px">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#ffffff">MEMBERSHIP</div>
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#cdff45">TIERS</div>
+        </div>
+        <div style="font-size:13.5px;color:#8fa3a4;max-width:420px;text-wrap:pretty">Tap a tier to see exactly what it unlocks. Your current simulated balance is {{ pointsLabel }} points.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px">
+        <sc-for list="{{ tiers }}" as="t" hint-placeholder-count="3">
+          <button onClick="{{ t.pick }}" style="text-align:left;border:1px solid;border-radius:14px;padding:32px;cursor:pointer;font-family:Barlow,sans-serif;display:flex;flex-direction:column;gap:22px;transition:border-color .2s ease,background .2s ease,box-shadow .2s ease;background: {{ t.bg }};border-color: {{ t.border }};box-shadow: {{ t.glow }}">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-family:Anton,sans-serif;font-size:26px;letter-spacing:.4px;color: {{ t.titleColor }}">{{ t.name }}</span>
+                <span style="font-size:12px;letter-spacing:1.8px;color:#8fa3a4">{{ t.range }}</span>
+              </div>
+              <span style="font-size:11px;letter-spacing:1.6px;font-weight:700;border-radius:999px;padding:6px 12px;background: {{ t.badgeBg }};color: {{ t.badgeColor }}">{{ t.badge }}</span>
+            </div>
+            <div style="height:1px;background:rgba(255,255,255,.1)"></div>
+            <div style="display:flex;flex-direction:column;gap:13px">
+              <sc-for list="{{ t.perks }}" as="p" hint-placeholder-count="4">
+                <div style="display:flex;gap:11px;align-items:flex-start">
+                  <span style="color:#2de2c7;font-size:13px;line-height:1.55">✓</span>
+                  <span style="font-size:14px;line-height:1.55;color:#a9bcbd">{{ p.text }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px">
+      <div data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:40px;display:flex;flex-direction:column;gap:28px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:27px;letter-spacing:.4px;color:#ffffff">WAYS TO</div>
+          <div style="font-family:Anton,sans-serif;font-size:27px;letter-spacing:.4px;color:#cdff45">EARN POINTS</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0">
+          <sc-for list="{{ earnRows }}" as="r" hint-placeholder-count="6">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.07)">
+              <span style="font-size:14.5px;color:#a9bcbd">{{ r.action }}</span>
+              <span style="font-family:Anton,sans-serif;font-size:18px;color:#cdff45;white-space:nowrap">{{ r.pts }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:40px;display:flex;flex-direction:column;gap:28px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:27px;letter-spacing:.4px;color:#ffffff">SPEND THEM</div>
+          <div style="font-family:Anton,sans-serif;font-size:27px;letter-spacing:.4px;color:#cdff45">ON THIS</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ rewards }}" as="rw" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid;border-radius:12px;padding:18px 22px;transition:border-color .2s ease;background: {{ rw.bg }};border-color: {{ rw.border }}">
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+                <span style="font-size:14px;font-weight:700;letter-spacing:1.4px;color:#ffffff">{{ rw.name }}</span>
+                <span style="font-size:13px;color:#8fa3a4">{{ rw.note }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none">
+                <span style="font-family:Anton,sans-serif;font-size:18px;color:#cdff45">{{ rw.cost }}</span>
+                <span style="font-size:11px;letter-spacing:1.4px;color: {{ rw.stateColor }}">{{ rw.state }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section id="join" data-card="1" style="border:1px solid rgba(205,255,69,.28);border-radius:16px;background:linear-gradient(180deg,#0b1219,#070d12);padding:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:44px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:26px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#ffffff">CREATE YOUR</div>
+          <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#cdff45">MEMBERSHIP</div>
+        </div>
+        <p style="margin:0;font-size:15.5px;line-height:1.65;color:#a9bcbd;text-wrap:pretty">Everything below is what we need to open your account, ship your rewards and send your birthday drop. Nothing else.</p>
+        <div style="display:flex;flex-direction:column;gap:18px;padding-top:4px">
+          <div style="display:flex;gap:13px;align-items:flex-start">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M12 3l7.5 3v6.4c0 4.6-3.2 7.4-7.5 8.6-4.3-1.2-7.5-4-7.5-8.6V6L12 3z"></path><path d="M9.2 12.2l2 2.2 3.6-4"></path></svg>
+            <span style="font-size:14px;line-height:1.55;color:#8fa3a4">Your data stays with BubbleFun. We never sell it.</span>
+          </div>
+          <div style="display:flex;gap:13px;align-items:flex-start">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linecap="round" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5.2l3.4 2"></path></svg>
+            <span style="font-size:14px;line-height:1.55;color:#8fa3a4">Cancel any time from your account. Points stay for 90 days.</span>
+          </div>
+          <div style="display:flex;gap:13px;align-items:flex-start">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2de2c7" stroke-width="1.5" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3z"></path></svg>
+            <span style="font-size:14px;line-height:1.55;color:#8fa3a4">200 welcome points land as soon as you confirm your email.</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:18px">
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">FIRST NAME *</span>
+            <input placeholder="Ana" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">LAST NAME *</span>
+            <input placeholder="Petrova" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:18px">
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">EMAIL *</span>
+            <input type="email" placeholder="ana@email.com" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">PHONE</span>
+            <input type="tel" placeholder="+389 70 000 000" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:18px">
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">DATE OF BIRTH *</span>
+            <input type="date" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">CITY *</span>
+            <input placeholder="Skopje" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+        </div>
+
+        <label style="display:flex;flex-direction:column;gap:9px">
+          <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">SHIPPING ADDRESS FOR REWARDS *</span>
+          <input placeholder="Bul. Partizanski Odredi 15/3, 1000" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+        </label>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:18px">
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">PASSWORD *</span>
+            <input type="password" placeholder="At least 8 characters" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:9px">
+            <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">REFERRAL CODE</span>
+            <input placeholder="Optional" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:15px 16px;color:#e8f2f0;font-family:Barlow,sans-serif;font-size:15px;outline:none;transition:border-color .18s ease" style-focus="border-color:#2de2c7">
+          </label>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:13px">
+          <span style="font-size:11px;letter-spacing:2.2px;color:#7d8f92">FAVORITE FLAVOR</span>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:12px">
+            <sc-for list="{{ flavorBtns }}" as="f" hint-placeholder-count="3">
+              <button onClick="{{ f.pick }}" style="border:1px solid;border-radius:10px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:11px;cursor:pointer;font-family:Barlow,sans-serif;transition:border-color .2s ease,background .2s ease;background: {{ f.bg }};border-color: {{ f.border }};color: {{ f.color }}">
+                <span style="width:22px;height:22px;border-radius:50%;background: {{ f.dot }}"></span>
+                <span style="font-size:11px;font-weight:700;letter-spacing:1.3px;text-align:center">{{ f.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:15px;padding-top:4px">
+          <sc-for list="{{ consents }}" as="c" hint-placeholder-count="3">
+            <button onClick="{{ c.toggle }}" style="display:flex;align-items:flex-start;gap:14px;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;font-family:Barlow,sans-serif">
+              <span style="width:22px;height:22px;flex:none;margin-top:1px;border-radius:6px;border:1px solid;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;color:#04070b;background: {{ c.bg }};border-color: {{ c.border }}">{{ c.mark }}</span>
+              <span style="font-size:14px;line-height:1.5;color:#a9bcbd">{{ c.text }}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <button onClick="{{ submit }}" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background: {{ submitBg }};color:#04070b;border:none;border-radius:999px;padding:21px 28px;font-family:Barlow,sans-serif;font-size:14px;font-weight:700;letter-spacing:2.2px;box-shadow:0 0 44px rgba(205,255,69,.24);transition:transform .18s ease,box-shadow .18s ease;cursor: {{ submitCursor }};opacity: {{ submitOpacity }}" style-hover="transform:translateY(-2px);box-shadow:0 0 62px rgba(205,255,69,.46)">
+          {{ submitLabel }}
+          <span style="font-size:19px;line-height:1">→</span>
+        </button>
+
+        <sc-if value="{{ joined }}" hint-placeholder-val="{{ false }}">
+          <div style="border:1px solid rgba(45,226,199,.4);border-radius:12px;background:rgba(45,226,199,.1);padding:20px 22px;display:flex;flex-direction:column;gap:5px">
+            <div style="font-size:13px;font-weight:700;letter-spacing:1.6px;color:#ffffff">WELCOME TO THE CLUB</div>
+            <div style="font-size:13.5px;color:#a9bcbd">Member {{ memberRef }} · 200 welcome points added</div>
+          </div>
+        </sc-if>
+
+        <div style="font-size:12.5px;line-height:1.6;color:#6f8184">By joining you agree to the <a href="#">Club terms</a> and the <a href="#">Privacy policy</a>. Members must be 16 or older.</div>
+      </div>
+    </section>
+
+    <section data-card="1" style="border:1px solid rgba(45,226,199,.16);border-radius:16px;background:linear-gradient(160deg,#070d13,#050a0e);padding:44px;display:flex;flex-direction:column;gap:30px">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#ffffff">CLUB</div>
+        <div style="font-family:Anton,sans-serif;font-size:29px;letter-spacing:.4px;color:#cdff45">QUESTIONS</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0">
+        <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="5">
+          <div style="border-bottom:1px solid rgba(255,255,255,.08)">
+            <button onClick="{{ f.toggle }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;background:transparent;border:none;padding:22px 0;cursor:pointer;text-align:left;font-family:Barlow,sans-serif">
+              <span style="font-size:16px;font-weight:600;color:#ffffff">{{ f.q }}</span>
+              <span style="font-size:20px;line-height:1;flex:none;transition:transform .2s ease;color: {{ f.iconColor }};transform: {{ f.iconRotate }}">+</span>
+            </button>
+            <sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:0 0 24px;max-width:760px;font-size:14.5px;line-height:1.65;color:#8fa3a4;text-wrap:pretty">{{ f.a }}</div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <footer style="border-top:1px solid rgba(45,226,199,.16);margin-top:34px;padding:40px 4px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px">
+      <div style="font-size:12.5px;letter-spacing:1.4px;color:#6f8184">© 2026 BubbleFun. All rights reserved.</div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <a href="#" aria-label="Facebook" style="display:flex;opacity:.62;transition:opacity .18s ease" style-hover="opacity:1"><img src="assets/social-fb.png" alt="Facebook" style="width:32px;height:32px;display:block"></a>
+        <a href="#" aria-label="X" style="display:flex;opacity:.62;transition:opacity .18s ease" style-hover="opacity:1"><img src="assets/social-x.png" alt="X" style="width:32px;height:32px;display:block"></a>
+        <a href="#" aria-label="Instagram" style="display:flex;opacity:.62;transition:opacity .18s ease" style-hover="opacity:1"><img src="assets/social-ig.png" alt="Instagram" style="width:32px;height:32px;display:block"></a>
+        <a href="#" aria-label="LinkedIn" style="display:flex;opacity:.62;transition:opacity .18s ease" style-hover="opacity:1"><img src="assets/social-li.png" alt="LinkedIn" style="width:32px;height:32px;display:block"></a>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startingPoints&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:2500,&quot;min&quot;:0,&quot;max&quot;:10000,&quot;step&quot;:100,&quot;unit&quot;:&quot;pts&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Club&quot;}}">
+const BF_TIERS = [
+  {
+    id: 'chewer', name: 'CHEWER', min: 0, max: 2500, range: '0 – 2,499 PTS', badge: 'FREE',
+    perks: [
+      '1 point for every $1 spent',
+      '200 welcome points on sign-up',
+      'Members-only flavor drops',
+      'Free shipping over $30'
+    ]
+  },
+  {
+    id: 'popper', name: 'POPPER', min: 2500, max: 5000, range: '2,500 – 4,999 PTS', badge: 'POPULAR',
+    perks: [
+      'Everything in Chewer',
+      '1.5 points for every $1 spent',
+      'Free shipping on every order',
+      'Birthday 3-pack, on us',
+      '48h early access to new flavors'
+    ]
+  },
+  {
+    id: 'legend', name: 'LEGEND', min: 5000, max: 10000, range: '5,000+ PTS', badge: 'TOP TIER',
+    perks: [
+      'Everything in Popper',
+      '2 points for every $1 spent',
+      'Two limited packs per year',
+      'Name a flavor in our annual vote',
+      'Dedicated member support line'
+    ]
+  }
+];
+
+const BF_FLAVORS = [
+  { id: 'mint', name: 'MINT RUSH', color: '#2de2c7' },
+  { id: 'straw', name: 'STRAWBERRY POP', color: '#ff3d7f' },
+  { id: 'citrus', name: 'CITRUS ZING', color: '#ff9124' }
+];
+
+const BF_EARN = [
+  { action: 'Every $1 you spend', pts: '1 PT' },
+  { action: 'Create your account', pts: '200 PTS' },
+  { action: 'Write a product review', pts: '150 PTS' },
+  { action: 'Refer a friend who orders', pts: '500 PTS' },
+  { action: 'Your birthday', pts: '300 PTS' },
+  { action: 'Subscribe to a monthly pack', pts: '250 PTS / MONTH' }
+];
+
+const BF_REWARDS = [
+  { name: '3-PACK OF ANY FLAVOR', note: 'Your pick, shipped free', cost: 1200 },
+  { name: 'FLAVOR SAMPLER BOX', note: 'All three, plus the next drop', cost: 2500 },
+  { name: 'BUBBLEFUN TOTE + BOTTLE', note: 'Members-only merch', cost: 4000 },
+  { name: 'LIMITED LAB EDITION', note: 'Numbered, 500 made per year', cost: 7500 }
+];
+
+const BF_FAQ = [
+  { q: 'How much does membership cost?', a: 'Nothing. The club is free to join and free to stay in. The only thing you spend is points.' },
+  { q: 'Do my points expire?', a: 'Points stay valid as long as you place at least one order every 12 months. If you go quiet, we hold them for a further 90 days before they lapse.' },
+  { q: 'How do I move up a tier?', a: 'Tiers are based on points earned in a rolling 12-month window. Cross 2,500 for Popper and 5,000 for Legend. Once you reach a tier you keep it for a full year, even if your balance drops.' },
+  { q: 'Can I combine points with a discount code?', a: 'Yes. Points are applied after any promo code, and both show as separate lines in your order summary at checkout.' },
+  { q: 'What happens to points if I return an order?', a: 'Points earned on the returned items are removed from your balance, and any points you spent on that order are returned to you within 48 hours of the refund.' },
+  { q: 'Can I share my account with family?', a: 'One account per person, but referrals earn 500 points each, so inviting the household is worth more than sharing a login.' }
+];
+
+class Component extends DCLogic {
+  state = {
+    drawerOpen: false,
+    points: null,
+    tier: 'popper',
+    flavor: 'mint',
+    consents: { terms: false, news: true, sms: false },
+    openFaq: 0,
+    joined: false,
+    memberRef: ''
+  };
+
+  renderVals() {
+    const { tier, flavor, consents, openFaq, joined } = this.state;
+    const points = this.state.points ?? this.props.startingPoints ?? 2500;
+    const currentTier = BF_TIERS.slice().reverse().find(t => points >= t.min) || BF_TIERS[0];
+    const nextTier = BF_TIERS.find(t => t.min > points);
+    const span = currentTier.max - currentTier.min;
+    const progress = nextTier
+      ? Math.min(100, ((points - currentTier.min) / span) * 100)
+      : 100;
+    const selected = BF_TIERS.find(t => t.id === tier) || BF_TIERS[0];
+
+    const consentText = {
+      terms: 'I accept the Club terms and the privacy policy. *',
+      news: 'Email me new flavors, drops and member offers.',
+      sms: 'Text me when a limited pack goes live.'
+    };
+
+    const dOpen = this.state.drawerOpen;
+    return {
+      drawerState: dOpen ? 'open' : 'closed',
+      toggleDrawer: () => this.setState(s => ({ drawerOpen: !s.drawerOpen })),
+      closeDrawer: () => this.setState({ drawerOpen: false }),
+      barTop: dOpen ? 'translateY(6.6px) rotate(45deg)' : 'none',
+      barBottom: dOpen ? 'translateY(-6.6px) rotate(-45deg)' : 'none',
+      barMidOpacity: dOpen ? '0' : '1',
+      points,
+      pointsLabel: points.toLocaleString('en-US'),
+      setPoints: e => this.setState({ points: Number(e.target.value) }),
+      tierName: currentTier.name,
+      tierLabel: currentTier.name + ' MEMBER',
+      tierProgress: progress + '%',
+      nextTierNote: nextTier
+        ? (nextTier.min - points).toLocaleString('en-US') + ' PTS TO ' + nextTier.name
+        : 'TOP TIER REACHED',
+      activePerks: currentTier.perks.map((text, i) => ({ key: i, text })),
+
+      tiers: BF_TIERS.map(t => {
+        const active = t.id === tier;
+        const reached = points >= t.min;
+        return {
+          key: t.id,
+          name: t.name,
+          range: t.range,
+          badge: reached ? 'UNLOCKED' : t.badge,
+          badgeBg: reached ? 'rgba(205,255,69,.16)' : 'rgba(255,255,255,.07)',
+          badgeColor: reached ? '#cdff45' : '#8fa3a4',
+          bg: active ? 'rgba(205,255,69,.06)' : 'transparent',
+          border: active ? '#cdff45' : 'rgba(45,226,199,.22)',
+          glow: active ? '0 0 44px rgba(205,255,69,.16)' : 'none',
+          titleColor: active ? '#cdff45' : '#ffffff',
+          perks: t.perks.map((text, i) => ({ key: i, text })),
+          pick: () => this.setState({ tier: t.id })
+        };
+      }),
+      selectedTierName: selected.name,
+
+      earnRows: BF_EARN.map((r, i) => ({ key: i, action: r.action, pts: r.pts })),
+
+      rewards: BF_REWARDS.map((r, i) => {
+        const can = points >= r.cost;
+        return {
+          key: i,
+          name: r.name,
+          note: r.note,
+          cost: r.cost.toLocaleString('en-US') + ' PTS',
+          state: can ? 'AVAILABLE' : (r.cost - points).toLocaleString('en-US') + ' PTS SHORT',
+          stateColor: can ? '#2de2c7' : '#6f8184',
+          bg: can ? 'rgba(45,226,199,.07)' : 'transparent',
+          border: can ? 'rgba(45,226,199,.4)' : 'rgba(255,255,255,.1)'
+        };
+      }),
+
+      flavorBtns: BF_FLAVORS.map(f => ({
+        key: f.id,
+        name: f.name,
+        dot: f.color,
+        bg: flavor === f.id ? 'rgba(255,255,255,.05)' : 'transparent',
+        border: flavor === f.id ? f.color : 'rgba(255,255,255,.12)',
+        color: flavor === f.id ? '#ffffff' : '#93a5a6',
+        pick: () => this.setState({ flavor: f.id })
+      })),
+
+      consents: Object.keys(consentText).map(k => ({
+        key: k,
+        text: consentText[k],
+        mark: consents[k] ? '✓' : '',
+        bg: consents[k] ? '#cdff45' : 'transparent',
+        border: consents[k] ? '#cdff45' : 'rgba(255,255,255,.22)',
+        toggle: () => this.setState(s => ({
+          consents: Object.assign({}, s.consents, { [k]: !s.consents[k] })
+        }))
+      })),
+
+      submitLabel: joined ? 'YOU ARE IN' : 'JOIN THE CLUB',
+      submitBg: consents.terms ? '#cdff45' : 'rgba(205,255,69,.45)',
+      submitCursor: consents.terms ? 'pointer' : 'not-allowed',
+      submitOpacity: consents.terms ? '1' : '.75',
+      submit: () => {
+        if (!this.state.consents.terms) return;
+        this.setState({ joined: true, memberRef: 'BFC-' + Math.floor(10000 + Math.random() * 89999) });
+      },
+      joined,
+      memberRef: this.state.memberRef,
+
+      faqs: BF_FAQ.map((f, i) => ({
+        key: i,
+        q: f.q,
+        a: f.a,
+        open: openFaq === i,
+        iconColor: openFaq === i ? '#cdff45' : '#7d8f92',
+        iconRotate: openFaq === i ? 'rotate(45deg)' : 'rotate(0deg)',
+        toggle: () => this.setState(s => ({ openFaq: s.openFaq === i ? -1 : i }))
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
